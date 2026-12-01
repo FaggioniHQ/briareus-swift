@@ -49,7 +49,7 @@ struct BoardScreen: View {
     var body: some View {
         let pulls = self.pulls, issues = self.issues
         let rows = tab == .pulls ? pulls.map(BoardRow.init) : issues.map { BoardRow($0.summary) }
-        let review = reviewList(pulls, stacks: board["stacks"], me: reviewer)
+        let review = reviewList(pulls, me: reviewer)
         List {
             if let error { Section { ErrorNotice(message: error) }.listRowBackground(Theme.row) }
             BoardPullNotices(model: pullActions)

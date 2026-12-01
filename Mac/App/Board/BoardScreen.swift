@@ -172,7 +172,7 @@ final class BoardModel: ObservableObject {
     /// Whose review the Review List waits on: the saved GitHub login, else the project's author.
     var reviewer: String? { BoardEdits.login ?? board["author"].nonEmpty }
     /// The Review List tab's rows (reviewList).
-    var reviewPulls: [PullSummary] { reviewList(pulls, stacks: board["stacks"], me: reviewer) }
+    var reviewPulls: [PullSummary] { reviewList(pulls, me: reviewer) }
 
     // MARK: Merge
 
