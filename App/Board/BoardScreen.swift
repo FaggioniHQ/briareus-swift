@@ -141,8 +141,8 @@ struct BoardScreen: View {
 
     // MARK: Pull requests
 
-    /// The pull requests the filters show, or the Review List's when given: labelled requires-dev-review, not the
-    /// user's, and not stacked on another, or labelled feedback-implemented on one they review.
+    /// The pull requests the filters show, or the Review List's when given: labelled requires-dev-review and not the
+    /// user's, stacked or not, or labelled feedback-implemented on one they review.
     @ViewBuilder private func pullRows(_ pulls: [PullSummary], review reviewRows: [PullSummary]? = nil) -> some View {
         let review = reviewRows != nil
         let shown = reviewRows ?? pulls.filter { filters.pulls.passes(BoardRow($0)) }
