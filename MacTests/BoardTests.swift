@@ -710,6 +710,7 @@ final class BoardTests: XCTestCase {
     // MARK: - Review List
 
     func testReviewListKeepsWhatWaitsOnMyReview() {
+        // A pull request higher in a stack (4) waits on review as much as its stack's first.
         let pulls = PullSummary.parseList(j(#"""
         [{"number":1,"labels":[{"name":"requires-dev-review"}],"assignees":[]},
          {"number":2,"labels":[{"name":"Requires-Dev-Review"}],"assignees":["Me"]},
@@ -720,10 +721,10 @@ final class BoardTests: XCTestCase {
          {"number":6,"labels":[{"name":"feedback-implemented"}],"reviewers":[{"user":"someone","state":"requested"}]},
          {"number":7,"labels":[{"name":"bug"}],"reviewers":[{"user":"me","state":"requested"}]}]
         """#))
-        XCTAssertEqual(reviewList(pulls, stacks: .null, me: "me").map(\.number), [1, 3, 5])
-        XCTAssertEqual(reviewList(pulls, stacks: .null, me: "someone").map(\.number), [1, 2, 3, 6])
-        XCTAssertTrue(reviewList(pulls, stacks: .null, me: nil).isEmpty)
-        XCTAssertTrue(reviewList(pulls, stacks: .null, me: "").isEmpty)
+        XCTAssertEqual(reviewList(pulls, me: "me").map(\.number), [1, 3, 4, 5])
+        XCTAssertEqual(reviewList(pulls, me: "someone").map(\.number), [1, 2, 3, 4, 6])
+        XCTAssertTrue(reviewList(pulls, me: nil).isEmpty)
+        XCTAssertTrue(reviewList(pulls, me: "").isEmpty)
     }
 
     // MARK: - The pull request list's cooldown (Windows #132)

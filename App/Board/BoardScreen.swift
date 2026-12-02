@@ -49,7 +49,7 @@ struct BoardScreen: View {
     var body: some View {
         let pulls = self.pulls, issues = self.issues
         let rows = tab == .pulls ? pulls.map(BoardRow.init) : issues.map { BoardRow($0.summary) }
-        let review = reviewList(pulls, stacks: board["stacks"], me: reviewer)
+        let review = reviewList(pulls, me: reviewer)
         List {
             if let error { Section { ErrorNotice(message: error) }.listRowBackground(Theme.row) }
             BoardPullNotices(model: pullActions)
@@ -141,8 +141,8 @@ struct BoardScreen: View {
 
     // MARK: Pull requests
 
-    /// The pull requests the filters show, or the Review List's when given: labelled requires-dev-review, not the
-    /// user's, and not stacked on another, or labelled feedback-implemented on one they review.
+    /// The pull requests the filters show, or the Review List's when given: labelled requires-dev-review and not the
+    /// user's, stacked or not, or labelled feedback-implemented on one they review.
     @ViewBuilder private func pullRows(_ pulls: [PullSummary], review reviewRows: [PullSummary]? = nil) -> some View {
         let review = reviewRows != nil
         let shown = reviewRows ?? pulls.filter { filters.pulls.passes(BoardRow($0)) }

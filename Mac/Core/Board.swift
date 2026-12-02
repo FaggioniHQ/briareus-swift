@@ -139,15 +139,14 @@ let reviewListRequestLabel = "requires-dev-review"
 let reviewListAnsweredLabel = "feedback-implemented"
 
 /// The pull requests waiting on `me`'s review, in board order: those labelled `requires-dev-review` that are not assigned
-/// to `me` and are not stacked on another (outside a stack, or its first), and those labelled `feedback-implemented` that
-/// `me` is a reviewer of. None without a login.
-func reviewList(_ pulls: [PullSummary], stacks: JSON, me: String?) -> [PullSummary] {
+/// to `me`, wherever they sit in a stack, and those labelled `feedback-implemented` that `me` is a reviewer of. None
+/// without a login.
+func reviewList(_ pulls: [PullSummary], me: String?) -> [PullSummary] {
     guard let me, !me.isEmpty else { return [] }
     return pulls.filter { pull in
         let carries = { (label: String) in pull.labels.contains { foldEqual($0.name, label) } }
         if carries(reviewListAnsweredLabel) && pull.reviewers.contains(where: { foldEqual($0.user, me) }) { return true }
-        guard carries(reviewListRequestLabel), !pull.assignees.contains(where: { foldEqual($0, me) }) else { return false }
-        return (StackPosition(pull.raw["stack"], stacks: stacks)?.position ?? 1) <= 1
+        return carries(reviewListRequestLabel) && !pull.assignees.contains(where: { foldEqual($0, me) })
     }
 }
 
